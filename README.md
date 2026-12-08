@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Darna Real Estate Management
 
 Darna is a Laravel 13 real estate platform with authentication, role-based authorization, property management, visits, contracts, notifications, and an admin dashboard.
@@ -294,3 +295,6 @@ php artisan about
 ## Test Data Warning
 
 The seeded `password` value is intentionally known for development. Never reuse it in staging or production, and reset demo credentials before deployment.
+=======
+# Darna
+>>>>>>> a037e9ae28284180ebc3ad9813c6ae90637aa5a7
