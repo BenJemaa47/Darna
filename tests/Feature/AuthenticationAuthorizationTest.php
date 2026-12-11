@@ -22,7 +22,7 @@ class AuthenticationAuthorizationTest extends TestCase
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertRedirect(route('client.dashboard'));
+        $response->assertRedirect(route('dashboard'));
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', ['email' => 'nadia@example.tn', 'role' => 'client']);
     }
@@ -66,6 +66,17 @@ class AuthenticationAuthorizationTest extends TestCase
         $client = User::factory()->create(['role' => 'client']);
 
         $this->actingAs($client)->get('/admin/users')->assertForbidden();
+    }
+
+    public function test_admin_cannot_change_their_own_role(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.users.role', $admin), ['role' => 'client'])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('users', ['id' => $admin->id, 'role' => 'admin']);
     }
 
     public function test_logout_invalidates_the_session(): void

@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Notifications\RealEstateNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class PropertyController extends Controller
@@ -43,6 +44,34 @@ class PropertyController extends Controller
     /**
      * Show the form for creating a new resource.
      */
+    public function map(Request $request): View
+    {
+        $validatedFilters = $request->validate([
+            'city' => ['nullable', 'string', 'max:255'],
+            'type' => ['nullable', 'in:apartment,house,villa,land,commercial'],
+            'transaction_type' => ['nullable', 'in:sale,rent'],
+            'min_price' => ['nullable', 'numeric', 'min:0'],
+            'max_price' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $properties = Property::query()
+            ->with('owner:id,name')
+            ->where('status', 'available')
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->whereBetween('latitude', [-90, 90])
+            ->whereBetween('longitude', [-180, 180])
+            ->filter($validatedFilters)
+            ->latest()
+            ->get([
+                'id', 'owner_id', 'title', 'description', 'image_path', 'type',
+                'transaction_type', 'price', 'surface', 'address', 'city',
+                'postal_code', 'latitude', 'longitude', 'bedrooms', 'bathrooms', 'status',
+            ]);
+
+        return view('properties.map', compact('properties', 'validatedFilters'));
+    }
+
     public function create(Request $request): View
     {
         $this->authorize('create', Property::class);
@@ -64,6 +93,12 @@ class PropertyController extends Controller
 
         unset($validated['owner_id']);
         $validated['owner_id'] = $ownerId;
+
+        $image = $validated['image'] ?? null;
+        unset($validated['image']);
+        if ($image) {
+            $validated['image_path'] = $image->store('properties', 'public');
+        }
 
         $property = Property::create($validated);
 
@@ -112,7 +147,18 @@ class PropertyController extends Controller
     public function update(UpdatePropertyRequest $request, Property $property): RedirectResponse
     {
         $this->authorize('update', $property);
-        $property->update($request->validated());
+        $validated = $request->validated();
+        $image = $validated['image'] ?? null;
+        unset($validated['image']);
+
+        if ($image) {
+            if ($property->image_path) {
+                Storage::disk('public')->delete($property->image_path);
+            }
+            $validated['image_path'] = $image->store('properties', 'public');
+        }
+
+        $property->update($validated);
 
         $dashboard = $request->user()->role === 'admin' ? 'admin.dashboard' : 'owner.dashboard';
 
@@ -128,6 +174,10 @@ class PropertyController extends Controller
 
         if ($property->contracts()->exists()) {
             return back()->with('error', 'This property cannot be deleted because it has contract history.');
+        }
+
+        if ($property->image_path) {
+            Storage::disk('public')->delete($property->image_path);
         }
 
         $property->delete();

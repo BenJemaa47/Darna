@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 @section('title', 'Manage users')
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -23,8 +23,8 @@
                     <td><a class="text-link" href="{{ route('admin.users.show',$user) }}">{{ $user->name }}</a></td>
                     <td>{{ $user->email }}</td>
                     <td>{{ $user->phone ?? '—' }}</td>
-                    <td><form method="POST" action="{{ route('admin.users.role',$user) }}" class="d-flex gap-2">@csrf @method('PATCH')<select name="role" class="form-select form-select-sm" aria-label="Role for {{ $user->name }}">@foreach(['admin','owner','client'] as $role)<option value="{{ $role }}" @selected($user->role === $role)>{{ ucfirst($role) }}</option>@endforeach</select><button class="btn btn-darna btn-sm">Update</button></form></td>
-                    <td><div class="d-flex gap-2"><a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.users.edit',$user) }}">Edit</a>@if(auth()->id() !== $user->id)<form method="POST" action="{{ route('admin.users.destroy',$user) }}">@csrf @method('DELETE')<button class="btn btn-outline-danger btn-sm" onclick="return confirm('Delete this user?')">Delete</button></form>@endif</div></td>
+                    <td>@if(auth()->id() !== $user->id)<form method="POST" action="{{ route('admin.users.role',$user) }}" class="d-flex gap-2">@csrf @method('PATCH')<select name="role" class="form-select form-select-sm" aria-label="Role for {{ $user->name }}">@foreach(['admin','owner','client'] as $role)<option value="{{ $role }}" @selected($user->role === $role)>{{ ucfirst($role) }}</option>@endforeach</select><button class="btn btn-darna btn-sm">Update</button></form>@else<span class="text-muted small">Current admin</span>@endif</td>
+                    <td><div class="d-flex gap-2">@if(auth()->id() !== $user->id)<a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.users.edit',$user) }}">Edit</a><form method="POST" action="{{ route('admin.users.destroy',$user) }}">@csrf @method('DELETE')<button class="btn btn-outline-danger btn-sm" onclick="return confirm('Delete this user?')">Delete</button></form>@endif</div></td>
                 </tr>
             @empty
                 <tr><td colspan="5" class="text-center text-muted py-5">No users match these filters.</td></tr>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Darna property placeholder">
+  <rect width="1200" height="800" fill="#e8e7df"/>
+  <rect x="170" y="190" width="860" height="420" rx="14" fill="#f8f7f2" stroke="#31574b" stroke-width="12"/>
+  <path d="M210 570h780M260 610h680" stroke="#c8a86b" stroke-width="18" stroke-linecap="round"/>
+  <path d="M330 610V390l270-210 270 210v220" fill="#fff" stroke="#31574b" stroke-width="20" stroke-linejoin="round"/>
+  <rect x="520" y="430" width="160" height="180" fill="#31574b"/>
+  <rect x="365" y="420" width="110" height="110" fill="#d9e1dc" stroke="#31574b" stroke-width="10"/>
+  <rect x="725" y="420" width="110" height="110" fill="#d9e1dc" stroke="#31574b" stroke-width="10"/>
+  <circle cx="600" cy="330" r="72" fill="#c8a86b" opacity=".95"/>
+  <text x="600" y="351" text-anchor="middle" font-family="Georgia,serif" font-size="70" fill="#fff">د</text>
+</svg>

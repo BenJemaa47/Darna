@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Admin\UserController as AdminUserController;
-use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ContractController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotificationController;
@@ -22,16 +21,8 @@ Route::get('/', function (): View {
     return view('welcome', compact('featuredProperties'));
 })->name('home');
 
-Route::middleware('guest')->group(function (): void {
-    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
-});
-
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
-
 Route::get('/properties', [PropertyController::class, 'index'])->name('properties.index');
+Route::get('/properties/map', [PropertyController::class, 'map'])->name('properties.map');
 Route::get('/properties/create', [PropertyController::class, 'create'])
     ->middleware('auth')
     ->name('properties.create');

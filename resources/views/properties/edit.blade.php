@@ -3,7 +3,7 @@
 @section('content')
 <h1 class="serif mb-4">Edit property</h1>
 <div class="dashboard-card p-4">
-    <form method="POST" action="{{ route('properties.update',$property) }}">
+    <form method="POST" action="{{ route('properties.update',$property) }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
         @include('properties.form')

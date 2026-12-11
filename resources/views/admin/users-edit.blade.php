@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 @section('title', 'Edit user')
 @section('content')
 <a class="text-link" href="{{ route('admin.users.index') }}">← Back to users</a>

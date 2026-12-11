@@ -26,9 +26,12 @@
                         <label for="password" class="form-label">Password</label>
                         <input id="password" type="password" name="password" class="form-control" required>
                     </div>
-                    <div class="form-check mb-4">
-                        <input id="remember" type="checkbox" name="remember" class="form-check-input">
-                        <label for="remember" class="form-check-label">Remember me</label>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input id="remember" type="checkbox" name="remember" class="form-check-input">
+                            <label for="remember" class="form-check-label">Remember me</label>
+                        </div>
+                        <a class="text-link small" href="{{ route('password.request') }}">Forgot password?</a>
                     </div>
                     <button type="submit" class="btn btn-darna w-100">Sign in</button>
                 </form>

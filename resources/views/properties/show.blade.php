@@ -2,7 +2,9 @@
 @section('title', $property->title)
 @section('content')
 <a class="text-link" href="{{ route('properties.index') }}">← Back to properties</a>
-<article class="dashboard-card p-4 mt-3">
+<article class="dashboard-card overflow-hidden mt-3">
+    <img src="{{ $property->image_path ? Storage::disk('public')->url($property->image_path) : asset('images/property-default.svg') }}" alt="{{ $property->title }}" style="width:100%;max-height:460px;object-fit:cover">
+    <div class="p-4">
     <p class="section-kicker mb-1">{{ ucfirst($property->transaction_type) }} · {{ ucfirst($property->status) }}</p>
     <h1 class="serif">{{ $property->title }}</h1>
     <p class="text-muted">{{ $property->address }}, {{ $property->city }}</p>
@@ -49,5 +51,6 @@
     @else
         <p class="text-muted mt-4 mb-0">This property is not available for visit requests.</p>
     @endif
+    </div>
 </article>
 @endsection

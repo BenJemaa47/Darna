@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'owner_id', 'title', 'description', 'type', 'transaction_type', 'price', 'surface',
-    'address', 'city', 'bedrooms', 'bathrooms', 'status',
+    'owner_id', 'title', 'description', 'image_path', 'type', 'transaction_type', 'price', 'surface',
+    'address', 'city', 'postal_code', 'latitude', 'longitude', 'bedrooms', 'bathrooms', 'status',
 ])]
 class Property extends Model
 {
@@ -52,6 +52,8 @@ class Property extends Model
         return [
             'price' => 'decimal:2',
             'surface' => 'decimal:2',
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
             'bedrooms' => 'integer',
             'bathrooms' => 'integer',
         ];

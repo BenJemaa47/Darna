@@ -1,16 +1,6 @@
-<!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f6f5f0">
-    <meta name="description" content="Find a place to call home with Darna. Explore thoughtfully selected homes for sale and rent across Morocco.">
-    <title>Darna — Find your place in Morocco</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+@extends('layouts.app')
+@section('title', 'Find your place in Tunisia')
+@push('styles')
     <style>
         :root{--ink:#1d302d;--muted:#78827c;--green:#31574b;--green-dark:#233f37;--gold:#c8a86b;--cream:#f6f5f0;--line:#e8e7df;--bs-body-font-family:'DM Sans',sans-serif;--bs-body-color:var(--ink)}
         html{scroll-behavior:smooth}body{background:#fff;color:var(--ink)}a{color:inherit;text-decoration:none}.serif{font-family:'Playfair Display',Georgia,serif}
@@ -26,44 +16,14 @@
         .footer{background:#192d29;color:#f4f3ed}.footer a{color:rgba(244,243,237,.72)}.footer a:hover{color:#e1c98f}.footer-muted{color:rgba(244,243,237,.58);font-size:.82rem;line-height:1.8}.footer-heading{margin-bottom:1rem;color:#e1c98f;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}.footer-links{display:grid;gap:.7rem;font-size:.82rem}.footer-bottom{border-top:1px solid rgba(255,255,255,.13);color:rgba(244,243,237,.52);font-size:.72rem}
         @media(max-width:767.98px){.hero{min-height:560px}.hero:before{background-position:58% center}.hero-content{padding-top:2rem;padding-bottom:4.5rem}.search-wrap{margin-top:-2rem}.section{padding:4.25rem 0}.story-image{min-height:330px}.story-copy{padding:2.5rem 1.5rem}.neighborhood-card{min-height:290px}}
     </style>
-</head>
-<body>
-    <div class="announcement py-2 text-center">A better way to find home in Morocco <span class="mx-2">·</span> <a href="#properties">Explore our latest listings</a></div>
+@endpush
 
-    <nav class="navbar navbar-expand-lg sticky-top border-bottom border-light-subtle py-3" aria-label="Main navigation">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center" href="#home" aria-label="Darna home"><span class="brand-mark" aria-hidden="true">د</span> DARNA</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
-            <div class="collapse navbar-collapse" id="mainNav">
-                <ul class="navbar-nav mx-auto my-3 my-lg-0 gap-lg-3">
-                    <li class="nav-item"><a class="nav-link" href="#properties">Properties</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#neighborhoods">Neighborhoods</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#about">About Darna</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
-                </ul>
-                @guest
-                    <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
-                        <a class="nav-link" href="{{ route('login') }}">Sign in</a>
-                        <a class="btn btn-darna btn-sm" href="{{ route('register') }}">Create account</a>
-                    </div>
-                @else
-                    <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
-                        <a class="btn btn-darna btn-sm" href="{{ route('dashboard') }}">Dashboard</a>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button class="btn btn-outline-darna btn-sm" type="submit">Sign out</button>
-                        </form>
-                    </div>
-                @endguest
-            </div>
-        </div>
-    </nav>
-
+@section('body')
     <main>
         <section class="hero" id="home" aria-labelledby="hero-title">
             <div class="container hero-content"><div class="row"><div class="col-lg-8 col-xl-7">
                 <p class="eyebrow mb-0">A place to belong</p>
-                <h1 class="serif" id="hero-title">Find your place in Morocco.</h1>
+                <h1 class="serif" id="hero-title">Find your place in Tunisia.</h1>
                 <p class="hero-copy mb-4">From sunlit riads to modern city apartments, discover a home that feels like it was always yours.</p>
                 <a class="btn btn-light rounded-1 px-4 py-3 fw-semibold" href="#properties">Explore homes <span class="ms-2" aria-hidden="true">→</span></a>
                 <p class="hero-note mt-4 mb-0"><span aria-hidden="true">✦</span> Curated with care. Rooted in Morocco.</p>
@@ -87,7 +47,7 @@
             <div class="row g-4">
                 @forelse ($featuredProperties as $property)
                     <div class="col-md-6 col-lg-4"><article class="property-card">
-                        <div class="property-image"><div class="h-100 d-flex align-items-center justify-content-center bg-light"><span class="serif fs-2 text-secondary">{{ strtoupper(substr($property->type, 0, 1)) }}</span></div><span class="badge-soft">{{ $property->transaction_type === 'rent' ? 'For rent' : 'For sale' }}</span></div>
+                        <div class="property-image"><img src="{{ $property->image_path ? Storage::disk('public')->url($property->image_path) : asset('images/property-default.svg') }}" alt="{{ $property->title }}"><span class="badge-soft">{{ $property->transaction_type === 'rent' ? 'For rent' : 'For sale' }}</span></div>
                         <div class="property-body"><p class="property-location mb-0">{{ $property->city }}</p><h3 class="property-title">{{ $property->title }}</h3>
                             <div class="property-meta" aria-label="Property details"><span>{{ ucfirst($property->type) }}</span><span>{{ $property->surface }} m²</span><span>{{ $property->bedrooms ?? '—' }} beds</span><span>{{ $property->bathrooms ?? '—' }} baths</span></div>
                             <div class="property-footer"><p class="property-price mb-0">{{ number_format((float) $property->price, 2) }} TND</p><a class="text-link" href="{{ route('properties.show', $property) }}">Details <span aria-hidden="true">→</span></a></div>
@@ -131,16 +91,4 @@
         </div></section>
     </main>
 
-    <footer class="footer pt-5"><div class="container">
-        <div class="row g-4 pb-5">
-            <div class="col-lg-5 pe-lg-5"><a class="navbar-brand d-inline-flex align-items-center text-white mb-3" href="#home"><span class="brand-mark text-white">د</span> DARNA</a><p class="footer-muted mb-0">Thoughtful homes, local knowledge, and a warm welcome. We're here to help you find your place in Morocco.</p></div>
-            <div class="col-6 col-lg-2"><h2 class="footer-heading">Explore</h2><div class="footer-links"><a href="#properties">Properties</a><a href="#neighborhoods">Neighborhoods</a><a href="#about">Our story</a></div></div>
-            <div class="col-6 col-lg-2"><h2 class="footer-heading">Find us</h2><div class="footer-links"><a href="mailto:hello@darna.ma">hello@darna.ma</a><a href="tel:+212520000000">+212 520 00 00 00</a><span class="footer-muted">Marrakech · Casablanca · Rabat</span></div></div>
-            <div class="col-lg-3"><h2 class="footer-heading">Come say hello</h2><p class="footer-muted mb-0">We'd love to hear what you're looking for. Our local advisors are just a message away.</p></div>
-        </div>
-        <div class="footer-bottom d-flex flex-column flex-sm-row justify-content-between gap-2 py-3"><span>© {{ date('Y') }} Darna Realty. Made with care in Morocco.</span><span>Every good story begins at home.</span></div>
-    </div></footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-</body>
-</html>
+@endsection

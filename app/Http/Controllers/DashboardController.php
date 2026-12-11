@@ -22,20 +22,29 @@ class DashboardController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
+        $userCounts = User::select('role', DB::raw('count(*) as total'))
+            ->groupBy('role')->pluck('total', 'role');
+        $propertyCounts = Property::select('status', DB::raw('count(*) as total'))
+            ->groupBy('status')->pluck('total', 'status');
+        $visitCounts = Visit::select('status', DB::raw('count(*) as total'))
+            ->groupBy('status')->pluck('total', 'status');
+        $contractCounts = Contract::select('status', DB::raw('count(*) as total'))
+            ->groupBy('status')->pluck('total', 'status');
+
         $statistics = [
-            'total_users' => User::count(),
-            'owners' => User::where('role', 'owner')->count(),
-            'clients' => User::where('role', 'client')->count(),
-            'admins' => User::where('role', 'admin')->count(),
-            'total_properties' => Property::count(),
-            'available_properties' => Property::where('status', 'available')->count(),
-            'rented_properties' => Property::where('status', 'rented')->count(),
-            'sold_properties' => Property::where('status', 'sold')->count(),
-            'pending_visits' => Visit::where('status', 'pending')->count(),
-            'accepted_visits' => Visit::where('status', 'accepted')->count(),
-            'completed_visits' => Visit::where('status', 'completed')->count(),
-            'active_contracts' => Contract::where('status', 'active')->count(),
-            'completed_contracts' => Contract::where('status', 'completed')->count(),
+            'total_users' => $userCounts->sum(),
+            'owners' => $userCounts->get('owner', 0),
+            'clients' => $userCounts->get('client', 0),
+            'admins' => $userCounts->get('admin', 0),
+            'total_properties' => $propertyCounts->sum(),
+            'available_properties' => $propertyCounts->get('available', 0),
+            'rented_properties' => $propertyCounts->get('rented', 0),
+            'sold_properties' => $propertyCounts->get('sold', 0),
+            'pending_visits' => $visitCounts->get('pending', 0),
+            'accepted_visits' => $visitCounts->get('accepted', 0),
+            'completed_visits' => $visitCounts->get('completed', 0),
+            'active_contracts' => $contractCounts->get('active', 0),
+            'completed_contracts' => $contractCounts->get('completed', 0),
         ];
 
         $propertiesByTransaction = Property::select('transaction_type', DB::raw('count(*) as total'))

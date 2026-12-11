@@ -56,6 +56,10 @@ class UserController extends Controller
     {
         $this->authorize('update', $user);
 
+        if ($request->user()->is($user)) {
+            abort(403, 'Administrators cannot change their own role or account details.');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
@@ -81,6 +85,10 @@ class UserController extends Controller
     public function updateRole(Request $request, User $user): RedirectResponse
     {
         $this->authorize('update', $user);
+
+        if ($request->user()->is($user)) {
+            abort(403, 'Administrators cannot change their own role.');
+        }
 
         $validated = $request->validate([
             'role' => ['required', 'in:admin,owner,client'],
