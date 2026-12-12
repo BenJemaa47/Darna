@@ -73,10 +73,12 @@ class RealEstateSeeder extends Seeder
         foreach (range(1, 10) as $number) {
             $property = $properties->random();
             $contractType = $property->transaction_type;
-            $status = $number <= 6 ? 'active' : fake()->randomElement(['completed', 'cancelled']);
+            $status = $number <= 6 ? 'approved' : fake()->randomElement(['signed', 'cancelled']);
 
             Contract::factory()->create([
                 'property_id' => $property->id,
+                'owner_id' => $property->owner_id,
+                'created_by' => $property->owner_id,
                 'client_id' => $clients->random()->id,
                 'contract_type' => $contractType,
                 'status' => $status,

@@ -1,44 +1,320 @@
-<<<<<<< HEAD
-# Darna Real Estate Management
+# Darna — Real Estate Management Platform
 
-Darna is a Laravel 13 real estate platform with authentication, role-based authorization, property management, visits, contracts, notifications, and an admin dashboard.
+Darna is a full-stack real estate web application built with Laravel. It connects property owners, clients, and administrators through property listings, visit scheduling, contracts, notifications, and role-specific dashboards.
+
+[![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)](https://www.php.net)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+## Table of Contents
+
+- [Features](#features)
+- [Screenshots and Diagrams](#screenshots-and-diagrams)
+- [System Architecture](#system-architecture)
+- [Database Model](#database-model)
+- [Roles and Permissions](#roles-and-permissions)
+- [Core Workflows](#core-workflows)
+- [Technology Stack](#technology-stack)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Seeded Accounts](#seeded-accounts)
+- [Running the Application](#running-the-application)
+- [Testing](#testing)
+- [Manual Testing](#manual-testing)
+- [Project Structure](#project-structure)
+- [Security](#security)
+- [Quality Checks](#quality-checks)
 
 ## Features
 
-- Admin, owner, and client accounts
-- Property creation, editing, deletion, filtering, and pagination
-- Property visit requests and status management
-- Rental and sale contracts
-- Database notifications with a notification bell and center
-- Admin statistics and Chart.js analytics
-- MySQL/XAMPP support
+- Role-based admin, owner, and client experiences
+- Property listings with search, filtering, sorting, pagination, and image uploads
+- Interactive property map for geolocated listings
+- Visit requests, approval, rejection, completion, and cancellation
+- Rental and sale contract management
+- Automatic property status synchronization for active contracts
+- Database notifications for visits, contracts, and newly published properties
+- Admin analytics with Chart.js dashboards
+- User management and role editing
+- Search, pagination, and status filters across major resources
+- Laravel Fortify authentication, password reset, email verification, 2FA, and passkeys
+
+## Screenshots and Diagrams
+
+### Application Architecture
+
+```mermaid
+flowchart LR
+    Browser[Web Browser] -->|HTTP / HTTPS| Laravel[Laravel Application]
+    Laravel --> Blade[Blade Views]
+    Laravel --> Routes[Web Routes]
+    Routes --> Middleware[Auth and Role Middleware]
+    Middleware --> Controllers[Controllers]
+    Controllers --> Requests[Form Request Validation]
+    Controllers --> Policies[Policies]
+    Controllers --> Models[Eloquent Models]
+    Models --> Database[(SQLite / MySQL)]
+    Controllers --> Storage[(Public File Storage)]
+    Controllers --> Notifications[Database Notifications]
+    Blade --> Tailwind[Tailwind CSS]
+    Blade --> Vite[Vite Assets]
+    Blade --> ChartJS[Chart.js]
+```
+
+### Entity Relationship Diagram
+
+```mermaid
+erDiagram
+    USERS ||--o{ PROPERTIES : owns
+    USERS ||--o{ VISITS : requests
+    USERS ||--o{ CONTRACTS : signs
+    PROPERTIES ||--o{ VISITS : receives
+    PROPERTIES ||--o{ CONTRACTS : has
+
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string password
+        string phone
+        enum role "admin owner client"
+        timestamp email_verified_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    PROPERTIES {
+        bigint id PK
+        bigint owner_id FK
+        string title
+        text description
+        string image_path
+        enum type "apartment house villa land commercial"
+        enum transaction_type "sale rent"
+        decimal price
+        decimal surface
+        string address
+        string city
+        string postal_code
+        decimal latitude
+        decimal longitude
+        integer bedrooms
+        integer bathrooms
+        enum status "available rented sold"
+        integer views
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    VISITS {
+        bigint id PK
+        bigint property_id FK
+        bigint client_id FK
+        datetime visit_date
+        enum status "pending accepted rejected completed cancelled"
+        text notes
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    CONTRACTS {
+        bigint id PK
+        bigint property_id FK
+        bigint client_id FK
+        enum contract_type "rent sale"
+        date start_date
+        date end_date
+        decimal amount
+        enum status "active completed cancelled"
+        timestamp created_at
+        timestamp updated_at
+    }
+```
+
+## System Architecture
+
+```mermaid
+flowchart TB
+    subgraph Public[Public Features]
+        Home[Home Page]
+        Listing[Property Listings]
+        Map[Property Map]
+        Details[Property Details]
+    end
+
+    subgraph Auth[Authentication]
+        Login[Login]
+        Register[Registration]
+        Reset[Password Reset]
+        Verify[Email Verification]
+    end
+
+    subgraph Owner[Owner Features]
+        OwnerDashboard[Owner Dashboard]
+        ManageProperty[Manage Properties]
+        ManageVisits[Manage Visits]
+        OwnerContracts[Manage Contracts]
+    end
+
+    subgraph Client[Client Features]
+        ClientDashboard[Client Dashboard]
+        RequestVisit[Request Visits]
+        ViewContracts[View Contracts]
+    end
+
+    subgraph Admin[Admin Features]
+        AdminDashboard[Analytics Dashboard]
+        UserManagement[User Management]
+        ManageAll[Manage All Resources]
+    end
+
+    Public --> Auth
+    Auth --> Owner
+    Auth --> Client
+    Auth --> Admin
+```
+
+## Roles and Permissions
+
+| Capability | Guest | Client | Owner | Admin |
+|---|:---:|:---:|:---:|:---:|
+| View property listings and details | Yes | Yes | Yes | Yes |
+| Create property listing | No | No | Yes | Yes |
+| Edit/delete own property | No | No | Yes | Yes |
+| Edit/delete any property | No | No | No | Yes |
+| Request a property visit | No | Yes | No | No |
+| Cancel own visit | No | Yes | No | No |
+| Accept/reject visits for own properties | No | No | Yes | Yes |
+| Create contracts | No | No | Yes | Yes |
+| View own contracts | No | Yes | Yes | Yes |
+| View all contracts | No | No | No | Yes |
+| Manage users and roles | No | No | No | Yes |
+| Access admin analytics | No | No | No | Yes |
+| Receive database notifications | No | Yes | Yes | Yes |
+
+## Core Workflows
+
+### Visit Request Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending: Client requests visit
+    Pending --> Accepted: Owner or admin accepts
+    Pending --> Rejected: Owner or admin rejects
+    Pending --> Cancelled: Client cancels
+    Accepted --> Completed: Visit is completed
+    Accepted --> Cancelled: Client cancels
+    Accepted --> Rejected: Owner or admin rejects
+    Rejected --> [*]
+    Completed --> [*]
+    Cancelled --> [*]
+```
+
+### Contract and Property Status Workflow
+
+```mermaid
+flowchart TD
+    Start[Create Contract] --> Validate{Valid contract?}
+    Validate -->|No| Error[Validation error]
+    Validate -->|Yes| Transaction{Active contract already exists?}
+    Transaction -->|Yes| Error
+    Transaction -->|No| Save[Create contract]
+    Save --> Active{Status is active?}
+    Active -->|No| Keep[Keep property status unchanged]
+    Active -->|Yes| RentOrSale{Contract type?}
+    RentOrSale -->|Rent| Rented[Set property to rented]
+    RentOrSale -->|Sale| Sold[Set property to sold]
+    Rented --> Sync
+    Sold --> Sync
+    Sync[Complete or cancel contract] --> Remaining{Other active contract?}
+    Remaining -->|Yes| KeepStatus[Keep rented or sold status]
+    Remaining -->|No| Available[Set property to available]
+```
+
+### Notification Flow
+
+```mermaid
+sequenceDiagram
+    actor Client
+    participant App as Darna
+    participant Owner
+    participant Admin
+
+    Client->>App: Request property visit
+    App->>Owner: Notify "New visit request"
+    Owner->>App: Accept or reject visit
+    App->>Client: Notify visit decision
+
+    Owner->>App: Create contract
+    App->>Client: Notify "New contract created"
+    Owner->>App: Cancel contract
+    App->>Client: Notify contract cancellation
+
+    Owner->>App: Publish property
+    App->>Admin: Notify "New property published"
+```
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Laravel 13, PHP 8.3 |
+| Frontend | Blade, Tailwind CSS 4, Alpine.js-compatible browser JavaScript |
+| Build | Vite 8 |
+| Database | SQLite by default, MySQL/MariaDB supported |
+| Authentication | Laravel Fortify with 2FA and passkeys |
+| Authorization | Policies and role middleware |
+| Notifications | Laravel database notifications |
+| Analytics | Chart.js |
+| Testing | PHPUnit 12 |
+| Code Style | Laravel Pint |
 
 ## Requirements
 
 - PHP 8.3 or newer
-- Composer
-- XAMPP or another MySQL server
-- Node.js and npm for frontend assets
+- Composer 2
+- Node.js 20 or newer
+- npm
+- SQLite or MySQL/MariaDB
+- PHP extensions commonly required by Laravel: `ctype`, `curl`, `dom`, `fileinfo`, `filter`, `hash`, `mbstring`, `openssl`, `pdo`, `session`, `tokenizer`, `xml`
 
 ## Installation
 
-1. Start Apache and MySQL from XAMPP.
+### 1. Clone the repository
 
-2. Install dependencies:
+```bash
+git clone https://github.com/BenJemaa47/Darna.git
+cd Darna
+```
+
+### 2. Install dependencies
 
 ```bash
 composer install
 npm install
 ```
 
-3. Create the environment file if it does not exist:
+### 3. Configure the environment
 
 ```bash
 cp .env.example .env
 php artisan key:generate
 ```
 
-4. Configure MySQL in `.env`:
+SQLite is configured in `.env.example`:
+
+```env
+DB_CONNECTION=sqlite
+```
+
+Create the SQLite database if it does not exist:
+
+```bash
+touch database/database.sqlite
+```
+
+For MySQL/XAMPP, configure:
 
 ```env
 DB_CONNECTION=mysql
@@ -49,220 +325,132 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-5. Create `DarnaDB` in phpMyAdmin or with MySQL:
+Create the database:
 
 ```sql
 CREATE DATABASE DarnaDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-6. Migrate and seed:
+### 4. Prepare the database and assets
 
 ```bash
-php artisan migrate:fresh --seed --force
+php artisan migrate:fresh --seed
 npm run build
+```
+
+## Seeded Accounts
+
+All seeded accounts use `password` for local development only.
+
+| Role | Email |
+|---|---|
+| Admin | `admin@darna.tn` |
+| Owners | `owner1@darna.tn` through `owner5@darna.tn` |
+| Clients | `client1@darna.tn` through `client10@darna.tn` |
+
+The default seeder also creates 20 properties, 15 visits, and 10 contracts.
+
+> Never use these credentials in staging or production.
+
+## Running the Application
+
+Start the Laravel server:
+
+```bash
 php artisan serve
+```
+
+For frontend development with hot reloading:
+
+```bash
+npm run dev
 ```
 
 Open `http://127.0.0.1:8000`.
 
-## Development Password
+## Testing
 
-All seeded accounts use:
-
-```text
-password
-```
-
-This password is for local development only. Change it before production deployment.
-
-## Seeded Accounts
-
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@darna.tn` | `password` |
-| Owner | `owner1@darna.tn` | `password` |
-| Owner | `owner2@darna.tn` through `owner5@darna.tn` | `password` |
-| Client | `client1@darna.tn` through `client10@darna.tn` | `password` |
-
-The seeder creates:
-
-- 1 administrator
-- 5 owners
-- 10 clients
-- 20 properties
-- 15 visits
-- 10 contracts
-
-## Automated Tests
-
-### Test Database
-
-`phpunit.xml` uses a dedicated MySQL test database named `DarnaDB_test`.
-
-Create it from phpMyAdmin or MySQL:
+Create a MySQL test database when using MySQL:
 
 ```sql
 CREATE DATABASE DarnaDB_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-For XAMPP, the normal test settings are:
-
-```env
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-### Run the Suite
+Run the complete suite:
 
 ```bash
 php artisan test --compact
 ```
 
-Run only one test file:
+Run one test file:
 
 ```bash
+php artisan test --compact tests/Feature/AuthenticationAuthorizationTest.php
 php artisan test --compact tests/Feature/PropertyCrudTest.php
 php artisan test --compact tests/Feature/VisitManagementTest.php
 php artisan test --compact tests/Feature/ContractManagementTest.php
 php artisan test --compact tests/Feature/NotificationTest.php
 php artisan test --compact tests/Feature/AdminDashboardTest.php
-php artisan test --compact tests/Feature/SecurityAuditTest.php
 ```
 
-Run a specific test:
+Run one test method:
 
 ```bash
 php artisan test --compact --filter=test_owner_can_create_property
 ```
 
-RefreshDatabase is used in feature tests, so tests create and roll back an isolated test database schema and data.
-
 ## Manual Testing
 
-### Authentication
+1. Register as a client or owner and verify the role-specific dashboard redirect.
+2. Create a property as an owner; verify another owner cannot edit or delete it.
+3. Add a property to the listings and filter it by city, type, transaction, price, area, and bedrooms.
+4. Request a visit as a client and confirm the owner receives a notification.
+5. Accept or reject the visit and confirm the client receives a notification.
+6. Create an active rental or sale contract and verify property status changes.
+7. Complete or cancel the contract and verify the property becomes available.
+8. Open the admin dashboard and verify the charts and database totals.
+9. Search and filter users, update roles, and verify protected deletion rules.
+10. Confirm notifications can be read, marked as read, opened, and deleted only by their owner.
 
-1. Open `/register`.
-2. Register as a client and confirm the redirect to `/client/dashboard`.
-3. Register as an owner and confirm the redirect to `/owner/dashboard`.
-4. Attempt to submit `role=admin`; registration must fail with a validation error.
-5. Log in with a seeded account.
-6. Confirm incorrect passwords fail and correct passwords succeed.
-7. Log out and confirm protected routes redirect to `/login`.
+## Project Structure
 
-### Properties
+```text
+app/
+├── Actions/              # Fortify actions
+├── Http/
+│   ├── Controllers/      # HTTP request handlers
+│   ├── Middleware/       # Role middleware
+│   └── Requests/         # Form request validation
+├── Models/               # Eloquent models and relationships
+├── Notifications/        # Database notification payloads
+├── Policies/             # Authorization rules
+└── Providers/            # Laravel service providers
 
-Sign in as `owner1@darna.tn`:
+database/
+├── migrations/           # Database schema
+├── factories/            # Test and seed data factories
+└── seeders/              # Demo data seeders
 
-1. Open `/properties/create`.
-2. Create a property with valid and invalid values.
-3. Confirm negative price and surface values fail validation.
-4. Open `/owner/dashboard` and edit the property.
-5. Attempt to edit or delete another owner's property; access must be denied.
+resources/views/          # Blade templates and layouts
+routes/web.php            # Web routes
+ tests/                    # PHPUnit test suite
+```
 
-Sign in as a client:
+## Security
 
-1. Open `/properties`.
-2. Confirm only available properties are visible.
-3. Apply city, type, transaction, price, surface, and bedroom filters together.
-4. Confirm filters remain after pagination.
-5. Open a property and confirm visit booking is available.
-
-Sign in as an admin:
-
-1. Open `/admin/dashboard`.
-2. Confirm properties can be viewed, edited, and deleted across owners.
-3. Confirm a property with contract history cannot be deleted.
-
-### Visits
-
-Sign in as a client:
-
-1. Open an available property.
-2. Select a future date and add notes.
-3. Submit a visit request.
-4. Open `/client/dashboard` or `/visits`.
-5. Confirm past dates are rejected.
-6. Confirm a conflicting pending or accepted appointment is rejected.
-7. Cancel pending or accepted visits only.
-
-Sign in as an owner:
-
-1. Open `/visits`.
-2. Confirm only visits for owned properties are visible.
-3. Accept or reject pending requests.
-4. Complete accepted requests.
-5. Attempt to manage another owner's visit; access must be denied.
-
-Sign in as an admin:
-
-1. Open `/visits`.
-2. Filter by status, date, property, owner, or period.
-3. Confirm all visits are visible and status actions are available.
-
-### Contracts
-
-Sign in as an owner or admin:
-
-1. Open `/contracts/create`.
-2. Create a rental contract with an end date after the start date.
-3. Create a sale contract without an end date.
-4. Confirm sale contracts with an end date fail validation.
-5. Confirm a second active contract for the same property is rejected.
-6. Complete or cancel a contract.
-7. Confirm the property becomes rented, sold, or available as appropriate.
-
-Sign in as a client:
-
-1. Open `/contracts`.
-2. Confirm only personal contracts are visible.
-3. Confirm the client cannot create or modify contracts.
-
-### Notifications
-
-1. Book a visit as a client and confirm the owner receives a notification.
-2. Accept or reject a visit and confirm the client receives a notification.
-3. Cancel a visit and confirm the owner receives a notification.
-4. Create or cancel a contract and confirm the client receives a notification.
-5. Publish a property and confirm administrators receive a notification.
-6. Open the notification bell and confirm the unread count updates.
-7. Mark individual or all notifications as read.
-8. Delete a notification.
-9. Attempt to open or delete another user's notification; access must be denied.
-
-### Admin Dashboard
-
-Sign in as `admin@darna.tn`:
-
-1. Open `/admin/dashboard`.
-2. Verify user, property, visit, and contract totals.
-3. Verify all charts populate from database records.
-4. Open `/admin/users`.
-5. Search by name, email, or phone.
-6. Filter users by role.
-7. Edit a user and safely change their role.
-8. Confirm an administrator cannot delete themselves.
-9. Confirm users with related records cannot be deleted.
-
-## Key Routes
-
-| Area | Route |
-|---|---|
-| Login | `/login` |
-| Registration | `/register` |
-| Admin dashboard | `/admin/dashboard` |
-| Owner dashboard | `/owner/dashboard` |
-| Client dashboard | `/client/dashboard` |
-| Properties | `/properties` |
-| Visits | `/visits` |
-| Contracts | `/contracts` |
-| Notifications | `/notifications` |
-| User management | `/admin/users` |
+- All state-changing web routes use Laravel CSRF protection.
+- Authentication is required for private routes.
+- Role middleware and policies restrict resource access.
+- Form Requests validate incoming property, visit, and contract data.
+- Owners can manage only their own properties and related visits.
+- Clients can manage only their own visits and view their own contracts.
+- Only administrators can access user management and admin dashboards.
+- Passwords are hashed and credentials are never stored in plain text.
+- Blade output is escaped by default.
+- Database notifications are scoped to their receiving user.
+- Contract creation and property status updates use database transactions.
 
 ## Quality Checks
-
-Before deployment, run:
 
 ```bash
 vendor/bin/pint --format agent
@@ -272,29 +460,10 @@ php artisan test --compact
 composer audit
 ```
 
-Useful route and database checks:
+Useful operational checks:
 
 ```bash
 php artisan route:list --except-vendor
 php artisan migrate:status
 php artisan about
 ```
-
-## Security Notes
-
-- State-changing web routes use Laravel CSRF protection.
-- Protected resources use policies and role middleware.
-- Owners are restricted to their own properties and visits.
-- Clients are restricted to their own visits and contracts.
-- Administrators are required for admin dashboards and user management.
-- Blade output is escaped; no raw `{!! !!}` output is used.
-- Login and registration routes are throttled.
-- Passwords are hashed.
-- Database notifications are scoped to their owning user.
-
-## Test Data Warning
-
-The seeded `password` value is intentionally known for development. Never reuse it in staging or production, and reset demo credentials before deployment.
-=======
-# Darna
->>>>>>> a037e9ae28284180ebc3ad9813c6ae90637aa5a7

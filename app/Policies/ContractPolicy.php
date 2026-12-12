@@ -38,31 +38,65 @@ class ContractPolicy
      */
     public function update(User $user, Contract $contract): bool
     {
+        if ($contract->status === 'signed' || $contract->status === 'expired') {
+            return false;
+        }
+
         return $user->role === 'admin'
-            || $contract->property?->owner_id === $user->id;
+            || ($user->role === 'owner'
+                && $contract->status === 'draft'
+                && $contract->owner_id === $user->id);
     }
 
-    /**
-     * Determine whether the user can complete the contract.
-     */
-    public function complete(User $user, Contract $contract): bool
+    public function submit(User $user, Contract $contract): bool
     {
-        return $contract->status === 'active' && $this->update($user, $contract);
+        return $contract->status === 'draft'
+            && ($user->role === 'admin'
+                || ($user->role === 'owner' && $contract->owner_id === $user->id));
     }
 
-    /**
-     * Determine whether the user can cancel the contract.
-     */
+    public function approve(User $user, Contract $contract): bool
+    {
+        return $user->role === 'admin' && $contract->status === 'pending';
+    }
+
+    public function reject(User $user, Contract $contract): bool
+    {
+        return $user->role === 'admin' && $contract->status === 'pending';
+    }
+
+    public function sign(User $user, Contract $contract): bool
+    {
+        if ($contract->status !== 'approved') {
+            return false;
+        }
+
+        if ($user->role === 'owner' && $contract->owner_id === $user->id) {
+            return $contract->owner_signed_at === null;
+        }
+
+        if ($user->role === 'client' && $contract->client_id === $user->id) {
+            return $contract->client_signed_at === null;
+        }
+
+        return false;
+    }
+
     public function cancel(User $user, Contract $contract): bool
     {
-        return $contract->status !== 'cancelled' && $this->update($user, $contract);
+        if (in_array($contract->status, ['signed', 'cancelled', 'expired', 'rejected'], true)) {
+            return false;
+        }
+
+        return $user->role === 'admin'
+            || ($user->role === 'owner' && $contract->owner_id === $user->id);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, Contract $contract): bool
     {
-        return $user->role === 'admin';
+        return $contract->status !== 'signed'
+            && $contract->status !== 'cancelled'
+            && ($user->role === 'admin'
+                || ($user->role === 'owner' && $contract->owner_id === $user->id));
     }
 }

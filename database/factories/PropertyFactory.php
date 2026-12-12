@@ -18,8 +18,20 @@ class PropertyFactory extends Factory
      */
     public function definition(): array
     {
-        $cities = ['Tunis', 'Sousse', 'Hammamet', 'Sfax', 'Nabeul', 'Djerba', 'Bizerte', 'Monastir'];
-        $city = fake()->randomElement($cities);
+        $cities = [
+            'Tunis' => [36.8065, 10.1815],
+            'Sousse' => [35.8254, 10.63699],
+            'Hammamet' => [36.4000, 10.6167],
+            'Sfax' => [34.7406, 10.7603],
+            'Nabeul' => [36.4511, 10.7358],
+            'Djerba' => [33.8076, 10.8451],
+            'Bizerte' => [37.2744, 9.8739],
+            'Monastir' => [35.7771, 10.8267],
+        ];
+        $city = fake()->randomElement(array_keys($cities));
+        [$latitude, $longitude] = $cities[$city];
+        $latitude = fake()->randomFloat(7, $latitude - 0.035, $latitude + 0.035);
+        $longitude = fake()->randomFloat(7, $longitude - 0.035, $longitude + 0.035);
         $type = fake()->randomElement(['apartment', 'house', 'villa', 'land', 'commercial']);
         $transactionType = fake()->randomElement(['sale', 'rent']);
 
@@ -33,9 +45,13 @@ class PropertyFactory extends Factory
             'surface' => fake()->randomFloat(2, 45, 500),
             'address' => fake()->numberBetween(1, 180).' rue de la République',
             'city' => $city,
+            'postal_code' => fake()->numerify('####'),
+            'latitude' => $latitude,
+            'longitude' => $longitude,
             'bedrooms' => in_array($type, ['land', 'commercial'], true) ? null : fake()->numberBetween(1, 6),
             'bathrooms' => in_array($type, ['land', 'commercial'], true) ? null : fake()->numberBetween(1, 4),
             'status' => fake()->randomElement(['available', 'available', 'available', 'rented', 'sold']),
+            'views' => fake()->numberBetween(0, 500),
         ];
     }
 }

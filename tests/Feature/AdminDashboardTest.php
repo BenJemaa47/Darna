@@ -52,7 +52,7 @@ class AdminDashboardTest extends TestCase
         ]);
 
         Visit::factory()->count(2)->create(['status' => 'pending']);
-        Contract::factory()->count(2)->create(['status' => 'active', 'contract_type' => 'rent']);
+        Contract::factory()->count(2)->create(['status' => 'approved', 'contract_type' => 'rent']);
 
         $this->actingAs($admin)->get(route('admin.dashboard'))
             ->assertOk()
@@ -66,7 +66,8 @@ class AdminDashboardTest extends TestCase
                     && $statistics['available_properties'] === Property::where('status', 'available')->count()
                     && $statistics['rented_properties'] === Property::where('status', 'rented')->count()
                     && $statistics['pending_visits'] === Visit::where('status', 'pending')->count()
-                    && $statistics['active_contracts'] === Contract::where('status', 'active')->count();
+                    && $statistics['pending_contracts'] === Contract::where('status', 'pending')->count()
+                    && $statistics['active_contracts'] === Contract::whereIn('status', ['approved', 'signed'])->count();
             });
     }
 

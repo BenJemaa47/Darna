@@ -23,7 +23,6 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:30'],
-            'role' => ['required', 'in:owner,client'],
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
@@ -31,7 +30,7 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
-            'role' => $validated['role'],
+            'role' => 'client',
             'password' => Hash::make($validated['password']),
         ]);
 
@@ -53,8 +52,8 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            return back()->withErrors(['email' => 'The provided credentials are incorrect.'])->onlyInput('email');
+        if (! Auth::attempt([...$credentials, 'is_active' => true], $request->boolean('remember'))) {
+            return back()->withErrors(['email' => 'The provided credentials are incorrect or the account is inactive.'])->onlyInput('email');
         }
 
         $request->session()->regenerate();

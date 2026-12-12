@@ -24,9 +24,9 @@
             <div class="container hero-content"><div class="row"><div class="col-lg-8 col-xl-7">
                 <p class="eyebrow mb-0">A place to belong</p>
                 <h1 class="serif" id="hero-title">Find your place in Tunisia.</h1>
-                <p class="hero-copy mb-4">From sunlit riads to modern city apartments, discover a home that feels like it was always yours.</p>
+                <p class="hero-copy mb-4">From sunlit villas to modern city apartments, discover a home that feels like it was always yours.</p>
                 <a class="btn btn-light rounded-1 px-4 py-3 fw-semibold" href="#properties">Explore homes <span class="ms-2" aria-hidden="true">→</span></a>
-                <p class="hero-note mt-4 mb-0"><span aria-hidden="true">✦</span> Curated with care. Rooted in Morocco.</p>
+                <p class="hero-note mt-4 mb-0"><span aria-hidden="true">✦</span> Curated with care. Rooted in Tunisia.</p>
             </div></div></div>
         </section>
 
@@ -60,11 +60,11 @@
         </div></section>
 
         <section class="section pt-0" id="neighborhoods" aria-labelledby="neighborhoods-title"><div class="container">
-            <div class="text-center mb-4 mb-lg-5"><p class="section-kicker mb-0">Get to know the feeling</p><h2 class="section-title serif" id="neighborhoods-title">A neighborhood for every story</h2><p class="section-intro">Every city has its own rhythm. Find the corner of Morocco that feels most like you.</p></div>
+            <div class="text-center mb-4 mb-lg-5"><p class="section-kicker mb-0">Get to know the feeling</p><h2 class="section-title serif" id="neighborhoods-title">A neighborhood for every story</h2><p class="section-intro">Every city has its own rhythm. Find the corner of Tunisia that feels most like you.</p></div>
             <div class="row g-3">
-                <div class="col-md-6 col-lg-4"><a class="neighborhood-card d-block" href="#properties" aria-label="Explore homes in Marrakech"><img src="https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=900&q=80" alt="Terracotta rooftops in Marrakech" loading="lazy"><div class="neighborhood-info"><small>Red city · 24 homes</small><h3 class="serif">Marrakech</h3></div></a></div>
-                <div class="col-md-6 col-lg-4"><a class="neighborhood-card d-block" href="#properties" aria-label="Explore homes in Casablanca"><img src="https://images.unsplash.com/photo-1577147443647-81856d5151af?auto=format&fit=crop&w=900&q=80" alt="The Hassan II Mosque and Atlantic coast in Casablanca" loading="lazy"><div class="neighborhood-info"><small>By the Atlantic · 18 homes</small><h3 class="serif">Casablanca</h3></div></a></div>
-                <div class="col-md-6 col-lg-4"><a class="neighborhood-card d-block" href="#properties" aria-label="Explore homes in Rabat"><img src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=900&q=80" alt="Historic blue and white architecture in a Moroccan city" loading="lazy"><div class="neighborhood-info"><small>Calm by the river · 12 homes</small><h3 class="serif">Rabat</h3></div></a></div>
+                <div class="col-md-6 col-lg-4"><a class="neighborhood-card d-block" href="#properties" aria-label="Explore homes in Tunis"><img src="https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=900&q=80" alt="Historic architecture in Tunis" loading="lazy"><div class="neighborhood-info"><small>Capital charm · 24 homes</small><h3 class="serif">Tunis</h3></div></a></div>
+                <div class="col-md-6 col-lg-4"><a class="neighborhood-card d-block" href="#properties" aria-label="Explore homes in Sousse"><img src="https://images.unsplash.com/photo-1577147443647-81856d5151af?auto=format&fit=crop&w=900&q=80" alt="Mediterranean coast in Sousse" loading="lazy"><div class="neighborhood-info"><small>By the Mediterranean · 18 homes</small><h3 class="serif">Sousse</h3></div></a></div>
+                <div class="col-md-6 col-lg-4"><a class="neighborhood-card d-block" href="#properties" aria-label="Explore homes in Sfax"><img src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=900&q=80" alt="Historic architecture in Sfax" loading="lazy"><div class="neighborhood-info"><small>Heart of the south · 12 homes</small><h3 class="serif">Sfax</h3></div></a></div>
             </div>
         </div></section>
 
@@ -75,19 +75,19 @@
                 <p>Home is more than an address. It's the morning light, the neighbor who knows your name, and the feeling that you are exactly where you belong.</p>
                 <p>We know these streets, these cities, and the people who make them special. Our local team is here to make your next move feel a little less like a search and a lot more like a beginning.</p>
                 <a class="btn btn-outline-darna mt-2" href="#contact">Get to know us <span class="ms-2" aria-hidden="true">→</span></a>
-                <div class="row g-3 mt-4 pt-3 border-top"><div class="col-4"><div class="stat-number">12+</div><div class="stat-label">years in Morocco</div></div><div class="col-4"><div class="stat-number">850</div><div class="stat-label">happy homecomings</div></div><div class="col-4"><div class="stat-number">6</div><div class="stat-label">cities, one team</div></div></div>
+                <div class="row g-3 mt-4 pt-3 border-top"><div class="col-4"><div class="stat-number">12+</div><div class="stat-label">years in Tunisia</div></div><div class="col-4"><div class="stat-number">850</div><div class="stat-label">happy homecomings</div></div><div class="col-4"><div class="stat-number">6</div><div class="stat-label">cities, one team</div></div></div>
             </div></div>
         </div></section>
 
         <section class="testimonial section text-center" aria-label="Client testimonial"><div class="container">
             <p class="eyebrow mb-0">A note from a new neighbor</p><div class="quote-mark" aria-hidden="true">“</div>
-            <blockquote class="serif">“Darna made a big move feel like the most natural thing in the world. We didn't just find a riad — we found our people.”</blockquote>
-            <p class="attribution mb-0">Leila &amp; Adam <span class="mx-2">·</span> Marrakech homeowners</p>
+            <blockquote class="serif">“Darna made a big move feel like the most natural thing in the world. We didn't just find a house — we found our people.”</blockquote>
+            <p class="attribution mb-0">Leila &amp; Adam <span class="mx-2">·</span> Tunis homeowners</p>
         </div></section>
 
         <section class="cta section text-center" id="contact" aria-labelledby="contact-title"><div class="container position-relative" style="z-index:1">
             <p class="section-kicker mb-0">Your next chapter starts here</p><h2 class="section-title serif" id="contact-title">Shall we find your Darna?</h2>
-            <p class="section-intro mb-4">Tell us what home looks like for you. We'll help you find it.</p><a class="btn btn-darna" href="mailto:hello@darna.ma">Start a conversation <span class="ms-2" aria-hidden="true">→</span></a>
+            <p class="section-intro mb-4">Tell us what home looks like for you. We'll help you find it.</p><a class="btn btn-darna" href="mailto:hello@darna.tn">Start a conversation <span class="ms-2" aria-hidden="true">→</span></a>
         </div></section>
     </main>
 

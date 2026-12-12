@@ -3,9 +3,9 @@
 @section('title', 'Property map')
 
 @push('styles')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynP8R0N1vvVq7K6vW6eX9i2mG8nM=" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-.map-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.55fr);gap:1rem;height:calc(100vh - 220px);min-height:520px}.property-map{height:100%;min-height:520px;border-radius:5px;border:1px solid var(--line)}.property-list{overflow-y:auto;padding-right:.25rem}.property-map-card.active{border-color:var(--green)!important;box-shadow:0 0 0 2px rgba(49,87,75,.12)}.price-marker{display:flex;align-items:center;justify-content:center;min-width:58px;height:34px;padding:.25rem .55rem;border:2px solid white;border-radius:18px;background:var(--green);color:white;font-size:.78rem;font-weight:700;box-shadow:0 4px 14px rgba(29,48,45,.25)}.price-marker-wrap{background:transparent;border:none}.leaflet-popup-content-wrapper{border-radius:5px}.leaflet-popup-content{margin:.75rem}@media(max-width:991.98px){.map-layout{grid-template-columns:1fr;height:auto}.property-map{height:420px;min-height:420px}.property-list{max-height:none}}
+.map-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,.55fr);gap:1rem;height:clamp(520px,calc(100vh - 260px),720px)}.property-map{width:100%;height:100%;min-height:520px;border-radius:5px;border:1px solid var(--line)}.property-list{overflow-y:auto;padding-right:.25rem}.property-map-card.active{border-color:var(--green)!important;box-shadow:0 0 0 2px rgba(49,87,75,.12)}.price-marker{display:flex;align-items:center;justify-content:center;min-width:58px;height:34px;padding:.25rem .55rem;border:2px solid white;border-radius:18px;background:var(--green);color:white;font-size:.78rem;font-weight:700;box-shadow:0 4px 14px rgba(29,48,45,.25)}.price-marker-wrap{background:transparent;border:none}.leaflet-popup-content-wrapper{border-radius:5px}.leaflet-popup-content{margin:.75rem}@media(max-width:991.98px){.map-layout{grid-template-columns:1fr;height:auto}.property-map{height:420px;min-height:420px}.property-list{max-height:none}}
 </style>
 @endpush
 
@@ -63,12 +63,17 @@
 @endphp
 
 @push('scripts')
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (() => {
     if (typeof L === 'undefined') return;
     const properties = @json($mapProperties);
-    const map = L.map('propertiesMap').setView([33.8869, 9.5375], 6);
+    const tunisiaBounds = L.latLngBounds([30.20, 7.40], [37.55, 11.70]);
+    const map = L.map('propertiesMap', {
+        minZoom: 6,
+        maxBounds: tunisiaBounds,
+        maxBoundsViscosity: 1
+    }).setView([34.0, 9.5], 6);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; OpenStreetMap contributors'
@@ -94,6 +99,8 @@
         link.textContent = 'View details →';
         link.className = 'text-link small';
         popup.append(title, price, link);
+
+        if (property.latitude < 30.20 || property.latitude > 37.55 || property.longitude < 7.40 || property.longitude > 11.70) return;
 
         const marker = L.marker([property.latitude, property.longitude], { icon })
             .addTo(map)
@@ -121,14 +128,20 @@
         });
     });
 
-    if (bounds.length) map.fitBounds(bounds, { padding: [35, 35], maxZoom: 14 });
+    const resetMap = () => {
+        if (bounds.length) {
+            map.fitBounds(bounds, { padding: [25, 25], maxZoom: 12 });
+        } else {
+            map.fitBounds(tunisiaBounds, { padding: [10, 10] });
+        }
+    };
 
-    document.getElementById('resetMapView')?.addEventListener('click', () => {
-        if (bounds.length) map.fitBounds(bounds, { padding: [35, 35], maxZoom: 14 });
-        else map.setView([33.8869, 9.5375], 6);
-    });
+    resetMap();
+    document.getElementById('resetMapView')?.addEventListener('click', resetMap);
 
-    setTimeout(() => map.invalidateSize(), 100);
+    requestAnimationFrame(() => map.invalidateSize(true));
+    setTimeout(() => map.invalidateSize(true), 250);
+    window.addEventListener('resize', () => map.invalidateSize(), { passive: true });
 })();
 </script>
 @endpush

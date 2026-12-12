@@ -56,7 +56,11 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/contracts/{contract}', [ContractController::class, 'show'])->name('contracts.show');
     Route::get('/contracts/{contract}/edit', [ContractController::class, 'edit'])->name('contracts.edit');
     Route::put('/contracts/{contract}', [ContractController::class, 'update'])->name('contracts.update');
+    Route::patch('/contracts/{contract}/submit', [ContractController::class, 'submit'])->name('contracts.submit');
     Route::patch('/contracts/{contract}/complete', [ContractController::class, 'complete'])->name('contracts.complete');
+    Route::patch('/contracts/{contract}/approve', [ContractController::class, 'approve'])->name('contracts.approve');
+    Route::patch('/contracts/{contract}/reject', [ContractController::class, 'reject'])->name('contracts.reject');
+    Route::patch('/contracts/{contract}/sign', [ContractController::class, 'sign'])->name('contracts.sign');
     Route::patch('/contracts/{contract}/cancel', [ContractController::class, 'cancel'])->name('contracts.cancel');
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
@@ -72,5 +76,7 @@ Route::middleware('auth')->group(function (): void {
         Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
         Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
         Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.role');
+        Route::patch('/users/{user}/activate', [AdminUserController::class, 'activate'])->name('users.activate');
+        Route::patch('/users/{user}/deactivate', [AdminUserController::class, 'deactivate'])->name('users.deactivate');
     });
 });

@@ -37,8 +37,9 @@ class AuthenticationAuthorizationTest extends TestCase
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertSessionHasErrors('role');
-        $this->assertGuest();
+        $response->assertRedirect(route('dashboard'));
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', ['email' => 'unauthorized@example.tn', 'role' => 'client']);
     }
 
     public function test_role_dashboards_reject_other_roles(): void

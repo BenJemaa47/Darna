@@ -15,6 +15,7 @@
         <span>{{ $property->bedrooms ?? '—' }} bedrooms</span>
         <span>{{ $property->bathrooms ?? '—' }} bathrooms</span>
         <span>{{ ucfirst($property->type) }}</span>
+        <span>{{ number_format($property->views) }} views</span>
     </div>
 
     @if($property->owner)

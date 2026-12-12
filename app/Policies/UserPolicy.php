@@ -44,11 +44,15 @@ class UserPolicy
      */
     public function delete(User $user, User $model): bool
     {
-        return $user->role === 'admin'
-            && $user->id !== $model->id
-            && ! $model->properties()->exists()
-            && ! $model->visits()->exists()
-            && ! $model->contracts()->exists();
+        if ($user->role !== 'admin' || $user->id === $model->id) {
+            return false;
+        }
+
+        if ($model->role === 'admin') {
+            return User::where('role', 'admin')->where('is_active', true)->count() > 1;
+        }
+
+        return true;
     }
 
     /**

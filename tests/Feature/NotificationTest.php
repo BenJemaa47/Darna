@@ -125,7 +125,6 @@ class NotificationTest extends TestCase
             'start_date' => now()->format('Y-m-d'),
             'end_date' => now()->addYear()->format('Y-m-d'),
             'amount' => 1800,
-            'status' => 'active',
         ])->assertRedirect();
 
         $contract = Contract::where('property_id', $property->id)->firstOrFail();

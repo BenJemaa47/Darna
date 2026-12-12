@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'owner_id', 'title', 'description', 'image_path', 'type', 'transaction_type', 'price', 'surface',
-    'address', 'city', 'postal_code', 'latitude', 'longitude', 'bedrooms', 'bathrooms', 'status',
+    'address', 'city', 'postal_code', 'latitude', 'longitude', 'bedrooms', 'bathrooms', 'status', 'views',
 ])]
 class Property extends Model
 {
@@ -56,6 +56,7 @@ class Property extends Model
             'longitude' => 'decimal:7',
             'bedrooms' => 'integer',
             'bathrooms' => 'integer',
+            'views' => 'integer',
         ];
     }
 }

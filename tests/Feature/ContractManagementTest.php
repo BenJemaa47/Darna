@@ -21,7 +21,6 @@ class ContractManagementTest extends TestCase
             'start_date' => now()->format('Y-m-d'),
             'end_date' => now()->addYear()->format('Y-m-d'),
             'amount' => 1500,
-            'status' => 'active',
         ], $overrides);
     }
 
@@ -44,8 +43,8 @@ class ContractManagementTest extends TestCase
         $this->actingAs($owner)->post(route('contracts.store'), $this->contractData($property, $client))
             ->assertRedirect(route('contracts.index'));
 
-        $this->assertDatabaseHas('contracts', ['property_id' => $property->id, 'client_id' => $client->id, 'status' => 'active']);
-        $this->assertDatabaseHas('properties', ['id' => $property->id, 'status' => 'rented']);
+        $this->assertDatabaseHas('contracts', ['property_id' => $property->id, 'client_id' => $client->id, 'status' => 'draft']);
+        $this->assertDatabaseHas('properties', ['id' => $property->id, 'status' => 'available']);
     }
 
     public function test_owner_cannot_delete_property_with_contract_history(): void
@@ -96,7 +95,7 @@ class ContractManagementTest extends TestCase
             'end_date' => null,
         ]))->assertRedirect(route('contracts.index'));
 
-        $this->assertDatabaseHas('properties', ['id' => $property->id, 'status' => 'sold']);
+        $this->assertDatabaseHas('properties', ['id' => $property->id, 'status' => 'available']);
     }
 
     public function test_sale_contract_rejects_end_date(): void
@@ -132,7 +131,7 @@ class ContractManagementTest extends TestCase
             ->assertSessionHasErrors('property_id');
     }
 
-    public function test_property_cannot_have_two_active_contracts(): void
+    public function test_property_cannot_have_two_contracts_in_progress(): void
     {
         $owner = User::factory()->create(['role' => 'owner']);
         $client = User::factory()->create(['role' => 'client']);
@@ -141,7 +140,7 @@ class ContractManagementTest extends TestCase
         Contract::factory()->create([
             'property_id' => $property->id,
             'client_id' => $client->id,
-            'status' => 'active',
+            'status' => 'draft',
         ]);
 
         $this->actingAs($owner)->post(route('contracts.store'), $this->contractData($property, $client))
@@ -155,9 +154,11 @@ class ContractManagementTest extends TestCase
         $property = Property::factory()->create(['owner_id' => $owner->id, 'status' => 'rented']);
         $contract = Contract::factory()->create([
             'property_id' => $property->id,
+            'owner_id' => $owner->id,
+            'created_by' => $owner->id,
             'client_id' => $client->id,
             'contract_type' => 'rent',
-            'status' => 'active',
+            'status' => 'draft',
         ]);
 
         $this->actingAs($owner)->patch(route('contracts.cancel', $contract))->assertRedirect();
@@ -169,14 +170,18 @@ class ContractManagementTest extends TestCase
     public function test_completed_contract_without_new_active_contract_makes_property_available(): void
     {
         $owner = User::factory()->create(['role' => 'owner']);
+        $client = User::factory()->create(['role' => 'client']);
         $property = Property::factory()->create(['owner_id' => $owner->id, 'status' => 'sold']);
         $contract = Contract::factory()->create([
             'property_id' => $property->id,
+            'owner_id' => $owner->id,
+            'created_by' => $owner->id,
+            'client_id' => $client->id,
             'contract_type' => 'sale',
-            'status' => 'active',
+            'status' => 'draft',
         ]);
 
-        $this->actingAs($owner)->patch(route('contracts.complete', $contract))->assertRedirect();
+        $this->actingAs($owner)->patch(route('contracts.cancel', $contract))->assertRedirect();
 
         $this->assertDatabaseHas('properties', ['id' => $property->id, 'status' => 'available']);
     }
@@ -193,10 +198,21 @@ class ContractManagementTest extends TestCase
     public function test_admin_can_view_and_complete_any_contract(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        $contract = Contract::factory()->create(['status' => 'active']);
+        $owner = User::factory()->create(['role' => 'owner']);
+        $client = User::factory()->create(['role' => 'client']);
+        $property = Property::factory()->create(['owner_id' => $owner->id]);
+        $contract = Contract::factory()->create([
+            'property_id' => $property->id,
+            'owner_id' => $owner->id,
+            'created_by' => $owner->id,
+            'client_id' => $client->id,
+            'status' => 'pending',
+        ]);
 
         $this->actingAs($admin)->get(route('contracts.show', $contract))->assertOk();
-        $this->actingAs($admin)->patch(route('contracts.complete', $contract))->assertRedirect();
-        $this->assertDatabaseHas('contracts', ['id' => $contract->id, 'status' => 'completed']);
+        $this->actingAs($admin)->patch(route('contracts.approve', $contract))->assertRedirect();
+        $this->actingAs($owner)->patch(route('contracts.sign', $contract))->assertRedirect();
+        $this->actingAs($client)->patch(route('contracts.sign', $contract))->assertRedirect();
+        $this->assertDatabaseHas('contracts', ['id' => $contract->id, 'status' => 'signed']);
     }
 }

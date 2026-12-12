@@ -86,6 +86,32 @@ class PropertyCrudTest extends TestCase
         $this->actingAs($admin)->delete(route('properties.destroy', $property))->assertRedirect(route('admin.dashboard'));
     }
 
+    public function test_listing_only_shows_available_properties(): void
+    {
+        $owner = User::factory()->create(['role' => 'owner']);
+        $client = User::factory()->create(['role' => 'client']);
+
+        Property::factory()->create(['owner_id' => $owner->id, 'status' => 'available', 'title' => 'Available Villa']);
+        Property::factory()->create(['owner_id' => $owner->id, 'status' => 'rented', 'title' => 'Rented Villa']);
+        Property::factory()->create(['owner_id' => $owner->id, 'status' => 'sold', 'title' => 'Sold Villa']);
+
+        $this->actingAs($client)
+            ->get(route('properties.index'))
+            ->assertOk()
+            ->assertSee('Available Villa')
+            ->assertDontSee('Rented Villa')
+            ->assertDontSee('Sold Villa');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->get(route('properties.index'))
+            ->assertOk()
+            ->assertSee('Available Villa')
+            ->assertSee('Rented Villa')
+            ->assertSee('Sold Villa');
+    }
+
     public function test_listing_supports_combined_filters_and_pagination(): void
     {
         $client = User::factory()->create(['role' => 'client']);
@@ -125,6 +151,28 @@ class PropertyCrudTest extends TestCase
         ]))->assertOk()->assertSee('Sousse')->assertSee('Showing')->assertSee('Next');
 
         $this->assertNotEmpty($this->actingAs($client)->get(route('properties.index'))->content());
+    }
+
+    public function test_property_listing_can_sort_by_most_viewed(): void
+    {
+        $owner = User::factory()->create(['role' => 'owner']);
+        $lessViewed = Property::factory()->create(['owner_id' => $owner->id, 'title' => 'Less viewed', 'views' => 10, 'status' => 'available']);
+        $mostViewed = Property::factory()->create(['owner_id' => $owner->id, 'title' => 'Most viewed', 'views' => 250, 'status' => 'available']);
+
+        $response = $this->get(route('properties.index', ['sort' => 'views']));
+
+        $response->assertOk();
+        $response->assertSeeInOrder(['Most viewed', 'Less viewed']);
+    }
+
+    public function test_showing_property_increments_view_count(): void
+    {
+        $property = Property::factory()->create(['views' => 7, 'status' => 'available']);
+
+        $response = $this->get(route('properties.show', $property));
+
+        $response->assertOk();
+        $this->assertDatabaseHas('properties', ['id' => $property->id, 'views' => 8]);
     }
 
     public function test_property_validation_rejects_negative_values(): void

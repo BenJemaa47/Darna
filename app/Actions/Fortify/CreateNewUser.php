@@ -32,7 +32,6 @@ class CreateNewUser implements CreatesNewUsers
                 Rule::unique(User::class),
             ],
             'phone' => ['nullable', 'string', 'max:30'],
-            'role' => ['required', 'in:owner,client'],
             'password' => $this->passwordRules(),
         ])->validate();
 
@@ -40,7 +39,7 @@ class CreateNewUser implements CreatesNewUsers
             'name' => $input['name'],
             'email' => $input['email'],
             'phone' => $input['phone'] ?? null,
-            'role' => $input['role'],
+            'role' => 'client',
             'password' => Hash::make($input['password']),
         ]);
     }

@@ -32,7 +32,6 @@ class StoreContractRequest extends FormRequest
             'start_date' => ['required', 'date'],
             'end_date' => ['nullable', 'date'],
             'amount' => ['required', 'numeric', 'min:0', 'decimal:0,2'],
-            'status' => ['required', 'in:active,completed,cancelled'],
         ];
     }
 
@@ -77,8 +76,10 @@ class StoreContractRequest extends FormRequest
                 }
             }
 
-            if ($this->input('status') === 'active' && Contract::where('property_id', $property->id)->where('status', 'active')->exists()) {
-                $validator->errors()->add('property_id', 'This property already has an active contract.');
+            if (Contract::where('property_id', $property->id)
+                ->whereIn('status', ['draft', 'pending', 'approved', 'signed'])
+                ->exists()) {
+                $validator->errors()->add('property_id', 'This property already has a contract in progress.');
             }
         });
     }

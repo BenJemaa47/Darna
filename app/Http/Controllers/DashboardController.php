@@ -43,8 +43,9 @@ class DashboardController extends Controller
             'pending_visits' => $visitCounts->get('pending', 0),
             'accepted_visits' => $visitCounts->get('accepted', 0),
             'completed_visits' => $visitCounts->get('completed', 0),
-            'active_contracts' => $contractCounts->get('active', 0),
-            'completed_contracts' => $contractCounts->get('completed', 0),
+            'active_contracts' => $contractCounts->get('approved', 0) + $contractCounts->get('signed', 0),
+            'completed_contracts' => $contractCounts->get('signed', 0),
+            'pending_contracts' => $contractCounts->get('pending', 0),
         ];
 
         $propertiesByTransaction = Property::select('transaction_type', DB::raw('count(*) as total'))

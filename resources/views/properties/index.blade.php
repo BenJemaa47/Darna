@@ -16,6 +16,7 @@
         <div class="col-md-3"><label class="form-label" for="max_price">Maximum price</label><input id="max_price" type="number" min="0" name="max_price" value="{{ $validatedFilters['max_price'] ?? '' }}" class="form-control"></div>
         <div class="col-md-3"><label class="form-label" for="min_surface">Minimum surface m²</label><input id="min_surface" type="number" min="0" name="min_surface" value="{{ $validatedFilters['min_surface'] ?? '' }}" class="form-control"></div>
         <div class="col-md-3"><label class="form-label" for="max_surface">Maximum surface m²</label><input id="max_surface" type="number" min="0" name="max_surface" value="{{ $validatedFilters['max_surface'] ?? '' }}" class="form-control"></div>
+        <div class="col-md-3"><label class="form-label" for="sort">Sort by</label><select id="sort" name="sort" class="form-select"><option value="latest" @selected(($validatedFilters['sort'] ?? 'latest') === 'latest')>Newest</option><option value="views" @selected(($validatedFilters['sort'] ?? '') === 'views')>Most viewed</option></select></div>
         <div class="col-12 d-flex gap-2"><button class="btn btn-darna" type="submit">Apply filters</button><a class="btn btn-outline-secondary" href="{{ route('properties.index') }}">Reset</a></div>
     </div>
 </form>
@@ -33,6 +34,7 @@
             <p class="text-muted mb-2">{{ $property->address }}, {{ $property->city }}</p>
             <p class="fw-bold text-success mb-2">{{ number_format((float) $property->price, 2) }} TND <small class="fw-normal text-muted">· {{ ucfirst($property->transaction_type) }}</small></p>
             <p class="text-muted mb-3">{{ $property->surface }} m² · {{ $property->bedrooms ?? '—' }} bedrooms · {{ $property->bathrooms ?? '—' }} bathrooms</p>
+            <p class="text-muted small mb-2">{{ number_format($property->views) }} views</p>
             <a class="text-link" href="{{ route('properties.show', $property) }}">View details →</a>
             </div>
         </article>

@@ -1,6 +1,6 @@
 @if($errors->any())<div class="alert alert-danger">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
 @pushOnce('styles')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynP8R0N1vvVq7K6vW6eX9i2mG8nM=" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 #propertyLocationMap{position:relative;isolation:isolate;max-width:100%;overflow:hidden}.leaflet-container{font-family:'DM Sans',sans-serif}
 </style>
@@ -33,7 +33,7 @@
 </div>
 
 @pushOnce('scripts')
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (() => {
     const latitudeInput = document.getElementById('latitude');
@@ -44,7 +44,8 @@
     const initialLatitude = Number.parseFloat(latitudeInput.value);
     const initialLongitude = Number.parseFloat(longitudeInput.value);
     const hasCoordinates = Number.isFinite(initialLatitude) && Number.isFinite(initialLongitude);
-    const map = L.map(mapElement).setView(hasCoordinates ? [initialLatitude, initialLongitude] : [33.8869, 9.5375], hasCoordinates ? 14 : 6);
+    const tunisiaBounds = L.latLngBounds([30.20, 7.40], [37.55, 11.70]);
+    const map = L.map(mapElement, { minZoom: 6, maxBounds: tunisiaBounds, maxBoundsViscosity: 1 }).setView(hasCoordinates ? [initialLatitude, initialLongitude] : [34.0, 9.5], hasCoordinates ? 14 : 6);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
@@ -68,7 +69,11 @@
 
     if (hasCoordinates) setLocation(initialLatitude, initialLongitude);
 
-    map.on('click', event => setLocation(event.latlng.lat, event.latlng.lng));
+    map.on('click', event => {
+        if (tunisiaBounds.contains(event.latlng)) {
+            setLocation(event.latlng.lat, event.latlng.lng);
+        }
+    });
 
     document.getElementById('clearPropertyLocation')?.addEventListener('click', () => {
         latitudeInput.value = '';

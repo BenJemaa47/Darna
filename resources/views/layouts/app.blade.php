@@ -16,7 +16,7 @@
     @stack('styles')
 </head>
 <body>
-<div class="announcement py-2 text-center">A better way to find home in Morocco <span class="mx-2">·</span> <a href="{{ route('home') }}#properties">Explore our latest listings</a></div>
+<div class="announcement py-2 text-center">A better way to find home in Tunisia <span class="mx-2">·</span> <a href="{{ route('home') }}#properties">Explore our latest listings</a></div>
 <nav class="navbar navbar-expand-lg sticky-top bg-white border-bottom py-3" aria-label="Main navigation">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center" href="{{ route('home') }}"><span class="brand-mark">د</span>DARNA</a>
@@ -105,13 +105,13 @@
         <div class="row g-4 pb-5">
             <div class="col-lg-5 pe-lg-5">
                 <a class="navbar-brand d-inline-flex align-items-center text-white mb-3" href="{{ route('home') }}"><span class="brand-mark text-white">د</span> DARNA</a>
-                <p class="footer-muted mb-0">Thoughtful homes, local knowledge, and a warm welcome. We're here to help you find your place in Morocco.</p>
+                <p class="footer-muted mb-0">Thoughtful homes, local knowledge, and a warm welcome. We're here to help you find your place in Tunisia.</p>
             </div>
             <div class="col-6 col-lg-2"><h2 class="footer-heading">Explore</h2><div class="footer-links"><a href="{{ route('properties.index') }}">Properties</a><a href="{{ route('home') }}#neighborhoods">Neighborhoods</a><a href="{{ route('home') }}#about">Our story</a></div></div>
-            <div class="col-6 col-lg-2"><h2 class="footer-heading">Find us</h2><div class="footer-links"><a href="mailto:hello@darna.ma">hello@darna.ma</a><a href="tel:+212520000000">+212 520 00 00 00</a><span class="footer-muted">Marrakech · Casablanca · Rabat</span></div></div>
+            <div class="col-6 col-lg-2"><h2 class="footer-heading">Find us</h2><div class="footer-links"><a href="mailto:hello@darna.tn">hello@darna.tn</a><a href="tel:+21671111111">+216 71 111 111</a><span class="footer-muted">Tunis · Sousse · Sfax</span></div></div>
             <div class="col-lg-3"><h2 class="footer-heading">Come say hello</h2><p class="footer-muted mb-0">We'd love to hear what you're looking for. Our local advisors are just a message away.</p></div>
         </div>
-        <div class="footer-bottom d-flex flex-column flex-sm-row justify-content-between gap-2 py-3"><span>© {{ date('Y') }} Darna Realty. Made with care in Morocco.</span><span>Every good story begins at home.</span></div>
+        <div class="footer-bottom d-flex flex-column flex-sm-row justify-content-between gap-2 py-3"><span>© {{ date('Y') }} Darna Realty. Made with care in Tunisia.</span><span>Every good story begins at home.</span></div>
     </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

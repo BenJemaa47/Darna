@@ -22,7 +22,7 @@ class PropertyPolicy
     {
         return $user->role === 'admin'
             || $property->owner_id === $user->id
-            || $user->role === 'client';
+            || ($user->role === 'client' && $property->status === 'available');
     }
 
     /**

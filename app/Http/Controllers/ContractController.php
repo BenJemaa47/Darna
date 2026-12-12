@@ -5,13 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreContractRequest;
 use App\Http\Requests\UpdateContractRequest;
 use App\Models\Contract;
+use App\Models\ContractAction;
 use App\Models\Property;
 use App\Models\User;
 use App\Notifications\RealEstateNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ContractController extends Controller
@@ -21,7 +21,7 @@ class ContractController extends Controller
         $this->authorize('viewAny', Contract::class);
 
         $validated = $request->validate([
-            'status' => ['nullable', 'in:active,completed,cancelled'],
+            'status' => ['nullable', 'in:draft,pending,approved,rejected,signed,cancelled,expired'],
             'contract_type' => ['nullable', 'in:rent,sale'],
             'property' => ['nullable', 'string', 'max:255'],
             'client' => ['nullable', 'string', 'max:255'],
@@ -67,23 +67,17 @@ class ContractController extends Controller
 
         $validated = $request->validated();
 
-        $contract = DB::transaction(function () use ($validated): Contract {
+        $contract = DB::transaction(function () use ($validated, $request): Contract {
             $property = Property::lockForUpdate()->findOrFail($validated['property_id']);
 
-            if ($validated['status'] === 'active'
-                && Contract::where('property_id', $property->id)->where('status', 'active')->exists()) {
-                throw ValidationException::withMessages([
-                    'property_id' => 'This property already has an active contract.',
-                ]);
-            }
+            $contract = Contract::create([
+                ...$validated,
+                'owner_id' => $property->owner_id,
+                'created_by' => $request->user()->id,
+                'status' => 'draft',
+            ]);
 
-            $contract = Contract::create($validated);
-
-            if ($contract->status === 'active') {
-                $property->update([
-                    'status' => $contract->contract_type === 'rent' ? 'rented' : 'sold',
-                ]);
-            }
+            $this->recordAction($contract, $request->user(), 'created', null, 'draft');
 
             return $contract;
         });
@@ -123,8 +117,8 @@ class ContractController extends Controller
         $this->authorize('update', $contract);
 
         DB::transaction(function () use ($request, $contract): void {
-            $contract->update($request->validated());
-            $this->syncPropertyStatusAfterContractChange($contract);
+            $contract->update($request->safe()->except(['status', 'property_id']));
+            $this->recordAction($contract, $request->user(), 'updated', $contract->status, $contract->status);
         });
 
         return redirect()->route('contracts.index')->with('success', 'Contract updated successfully.');
@@ -132,23 +126,97 @@ class ContractController extends Controller
 
     public function complete(Request $request, Contract $contract): RedirectResponse
     {
-        $this->authorize('complete', $contract);
+        $this->authorize('cancel', $contract);
 
-        DB::transaction(function () use ($contract): void {
-            $contract->update(['status' => 'completed']);
-            $this->syncPropertyStatusAfterContractChange($contract);
+        if (in_array($contract->status, ['draft', 'pending', 'approved', 'rejected'], true)) {
+            return back()->with('error', 'Use the workflow actions to approve and sign this contract.');
+        }
+
+        DB::transaction(function () use ($request, $contract): void {
+            $contract->update(['status' => 'signed', 'signed_at' => now()]);
+            $contract->property()->lockForUpdate()->firstOrFail()->update(['status' => 'available']);
+            $this->recordAction($contract, $request->user(), 'completed', $contract->getOriginal('status'), 'signed');
         });
 
         return back()->with('success', 'Contract marked as completed.');
+    }
+
+    public function submit(Request $request, Contract $contract): RedirectResponse
+    {
+        $this->authorize('submit', $contract);
+
+        DB::transaction(function () use ($request, $contract): void {
+            $from = $contract->status;
+            $contract->update(['status' => 'pending']);
+            $this->recordAction($contract, $request->user(), 'submitted', $from, 'pending');
+        });
+
+        return back()->with('success', 'Contract submitted for approval.');
+    }
+
+    public function approve(Request $request, Contract $contract): RedirectResponse
+    {
+        $this->authorize('approve', $contract);
+
+        DB::transaction(function () use ($request, $contract): void {
+            $contract->update([
+                'status' => 'approved',
+                'approved_by' => $request->user()->id,
+                'approved_at' => now(),
+            ]);
+            $this->recordAction($contract, $request->user(), 'approved', 'pending', 'approved');
+        });
+
+        $contract->load(['property', 'client', 'owner']);
+        $contract->client->notify(new RealEstateNotification('Contract approved', 'A contract for '.$contract->property->title.' was approved.', route('contracts.show', $contract)));
+
+        return back()->with('success', 'Contract approved.');
+    }
+
+    public function reject(Request $request, Contract $contract): RedirectResponse
+    {
+        $this->authorize('reject', $contract);
+
+        DB::transaction(function () use ($request, $contract): void {
+            $contract->update(['status' => 'rejected']);
+            $this->recordAction($contract, $request->user(), 'rejected', 'pending', 'rejected');
+        });
+
+        return back()->with('success', 'Contract rejected.');
+    }
+
+    public function sign(Request $request, Contract $contract): RedirectResponse
+    {
+        $this->authorize('sign', $contract);
+
+        DB::transaction(function () use ($request, $contract): void {
+            $field = $request->user()->role === 'owner' ? 'owner_signed_at' : 'client_signed_at';
+            $contract->update([$field => now()]);
+
+            $contract->refresh();
+            if ($contract->owner_signed_at && $contract->client_signed_at) {
+                $contract->update(['status' => 'signed', 'signed_at' => now()]);
+                $property = $contract->property()->lockForUpdate()->firstOrFail();
+                $property->update([
+                    'status' => $contract->contract_type === 'rent' ? 'rented' : 'sold',
+                ]);
+                $this->recordAction($contract, $request->user(), 'signed', 'approved', 'signed');
+            } else {
+                $this->recordAction($contract, $request->user(), 'signed', 'approved', 'approved');
+            }
+        });
+
+        return back()->with('success', 'Contract signed successfully.');
     }
 
     public function cancel(Request $request, Contract $contract): RedirectResponse
     {
         $this->authorize('cancel', $contract);
 
-        DB::transaction(function () use ($contract): void {
+        DB::transaction(function () use ($request, $contract): void {
             $contract->update(['status' => 'cancelled']);
-            $this->syncPropertyStatusAfterContractChange($contract);
+            $contract->property()->lockForUpdate()->firstOrFail()->update(['status' => 'available']);
+            $this->recordAction($contract, $request->user(), 'cancelled', $contract->getOriginal('status'), 'cancelled');
         });
 
         $contract->load(['property', 'client']);
@@ -161,21 +229,15 @@ class ContractController extends Controller
         return back()->with('success', 'Contract cancelled.');
     }
 
-    private function syncPropertyStatusAfterContractChange(Contract $contract): void
+    private function recordAction(Contract $contract, User $actor, string $action, ?string $fromStatus, ?string $toStatus, ?string $note = null): void
     {
-        $property = $contract->property()->lockForUpdate()->firstOrFail();
-
-        $activeContract = $property->contracts()
-            ->where('status', 'active')
-            ->latest('updated_at')
-            ->first();
-
-        if ($activeContract) {
-            $property->update([
-                'status' => $activeContract->contract_type === 'rent' ? 'rented' : 'sold',
-            ]);
-        } else {
-            $property->update(['status' => 'available']);
-        }
+        ContractAction::create([
+            'contract_id' => $contract->id,
+            'actor_id' => $actor->id,
+            'action' => $action,
+            'from_status' => $fromStatus,
+            'to_status' => $toStatus,
+            'note' => $note,
+        ]);
     }
 }

@@ -28,13 +28,15 @@ class PropertyController extends Controller
             'min_surface' => ['nullable', 'numeric', 'min:0'],
             'max_surface' => ['nullable', 'numeric', 'min:0'],
             'bedrooms' => ['nullable', 'integer', 'min:0'],
+            'sort' => ['nullable', 'in:latest,views'],
         ]);
 
         $properties = Property::query()
             ->with('owner')
+            ->when($request->user()?->role !== 'admin', fn ($query) => $query->where('status', 'available'))
             ->when($request->user()?->role === 'owner', fn ($query) => $query->where('owner_id', $request->user()->id))
             ->filter($validatedFilters)
-            ->latest()
+            ->when(($validatedFilters['sort'] ?? 'latest') === 'views', fn ($query) => $query->orderByDesc('views')->orderByDesc('created_at'), fn ($query) => $query->latest())
             ->paginate(12)
             ->withQueryString();
 
@@ -59,8 +61,8 @@ class PropertyController extends Controller
             ->where('status', 'available')
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
-            ->whereBetween('latitude', [-90, 90])
-            ->whereBetween('longitude', [-180, 180])
+            ->whereBetween('latitude', [30.20, 37.55])
+            ->whereBetween('longitude', [7.40, 11.70])
             ->filter($validatedFilters)
             ->latest()
             ->get([
@@ -124,9 +126,16 @@ class PropertyController extends Controller
     {
         $user = request()->user();
 
+        if ($property->status !== 'available'
+            && (! $user || (! in_array($user->role, ['admin'], true) && $property->owner_id !== $user->id))) {
+            abort(404);
+        }
+
         if ($user) {
             $this->authorize('view', $property);
         }
+
+        $property->increment('views');
 
         return view('properties.show', ['property' => $property->load('owner')]);
     }
